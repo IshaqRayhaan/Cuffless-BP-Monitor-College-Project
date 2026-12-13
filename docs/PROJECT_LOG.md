@@ -135,6 +135,13 @@ Shared patients: Train-CalFree 0, Train-AAMI_Test 0, Train-AAMI_Cal 0, **Train-C
 - **Action:** `common/README.md` documents loading, rules and targets; teammates only need `data/processed/` (`z_*.npy`, `qc_*.npy`, `meta_*.csv`, ~2.6 GB), not the 13 GB .mat files.
 - **Rules given:** never re-preprocess; train on train, tune on val, touch test sets only for final numbers; CalBased_Test and AAMI_Cal are excluded; targets to beat on CalFree: SBP 14.94 / DBP 9.43.
 
+## 12. QC rejection check: irregular rhythm vs noise
+- **Action:** `common/qc_rejected_look.py` plots segments from the four most-rejected Train patients (2 rejected + 1 kept each) and compares peak-interval variability (CV) and periodicity of rejected (heavy patients) vs kept segments (1000 random each).
+- **Result (verified):** top patients: p005903 (age 92, 94% rejected), p002399 (76, 94%), p003229 (69, 91%), p000263 (74, 84%), 360 segments each. Rejected: interval CV median 0.22, periodicity median 0.36. Kept: interval CV 0.01, periodicity 0.97. In the 12 plotted segments the pulses are sharp and clearly visible but differ from each other (observed by Ishaq).
+- **Interpretation:** hypothesis supported, not proven: the rejected segments look like clean pulses with irregular timing/shape (consistent with irregular rhythm), not noise. Alternatives not excluded: strong reflected waves in older arteries, respiratory amplitude variation. Conclusive test (not done): ECG channel R-R irregularity for these patients.
+- **Decision:** no code change; threshold stays 0.5. In the paper call the rule "low periodicity / irregular rhythm", not "noise", and state as a limitation that results apply to regular-rhythm pulses and mostly exclude elderly arrhythmic patients.
+- **Implication for MAX30102:** the rule cannot distinguish irregular rhythm from corruption; manually inspect rejected MAX30102 segments.
+
 ## Open questions
 
 - Cuff device (borrow vs buy) and ethics approval for recording human subjects.
