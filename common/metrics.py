@@ -4,7 +4,7 @@ import numpy as np, pandas as pd
 
 def error_stats(y, p):
     e = p - y
-    r = np.corrcoef(y, p)[0, 1] if p.std() > 0 else np.nan     # undefined for constant predictors
+    r = np.corrcoef(y, p)[0, 1] if p.std() > 1e-9 else np.nan     # undefined for constant predictors
     return {"n": len(e), "MAE": np.abs(e).mean(), "RMSE": np.sqrt((e ** 2).mean()),
             "ME": e.mean(), "SD": e.std(ddof=1), "r": r}
 

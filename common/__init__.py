@@ -1,0 +1,1 @@
+# Makes common/ an importable Python package (intentionally no code).
