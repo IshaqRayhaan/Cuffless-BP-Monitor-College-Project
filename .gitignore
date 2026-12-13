@@ -25,6 +25,10 @@ env/
 *.mat
 data/
 *.csv
+*.mat
+*.parquet
+*.pkl
+*.pt
 
 # IDE
 .vscode/
@@ -39,3 +43,5 @@ Thumbs.db
 # Jupyter
 .ipynb_checkpoints/
 *.ipynb
+
+*.zip
