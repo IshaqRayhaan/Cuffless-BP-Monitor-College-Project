@@ -142,6 +142,14 @@ Shared patients: Train-CalFree 0, Train-AAMI_Test 0, Train-AAMI_Cal 0, **Train-C
 - **Decision:** no code change; threshold stays 0.5. In the paper call the rule "low periodicity / irregular rhythm", not "noise", and state as a limitation that results apply to regular-rhythm pulses and mostly exclude elderly arrhythmic patients.
 - **Implication for MAX30102:** the rule cannot distinguish irregular rhythm from corruption; manually inspect rejected MAX30102 segments.
 
+## 13. Demographics-only Ridge baseline (models/ridge_demographics.py)
+- **Action:** Ridge on age, BMI, sex (standardised), alpha from {0.01, 1, 100, 10000} chosen on val MAE; run twice (train on all ages, train on age >= 18). No PPG used.
+- **Why:** gives the second baseline every PPG model must beat; first full run of load -> model -> metrics.
+- **Result (verified), CalFree, all-ages training:** SBP MAE 14.86 vs mean-pred 14.94 (+0.6%, r 0.10); DBP 9.30 vs 9.43 (+1.3%, r 0.15). Adults-only training/eval: SBP 14.89 vs 14.94 (+0.3%), DBP 9.21 vs 9.39 (+2.0%). AAMI_Test: no gain (-0.0% to -0.6%), ME stays about -19 SBP / -12 DBP.
+- **Coefficients per +1 SD [age, bmi, male], all ages:** SBP [1.55, 0.63, 0.52]; DBP [-1.62, 1.11, 0.22]. Signs match physiology (SBP rises, DBP falls with age).
+- **Interpretation:** demographics explain about 1% (SBP) and 2% (DBP) of variance across patients. If the old RF's ~10% gain was real it came from PPG features, not demographics. AAMI_Test error is a distribution shift, not a model flaw. Bar for PPG models on CalFree: SBP 14.86 / DBP 9.30.
+- **Caveats:** (1) the age filter was applied to the test sets too, so the all-ages vs adults-only blocks use different test populations and the ablation is not clean; no conclusion about the age filter. (2) best alpha = largest grid value, immaterial (3 features, ~390k rows, Ridge ~ OLS). (3) no significance test; with 144 test patients a ~1% gain may be noise (patient-level bootstrap not yet done).
+
 ## Open questions
 
 - Cuff device (borrow vs buy) and ethics approval for recording human subjects.
